@@ -36,6 +36,10 @@ Check out these demos showcasing PowerWorkflow in action:
 
 ![Electricity Market Expert Workflow](Electricity%20Market%20Expert/MEWF.png)
 
+### Steady-state line assessment
+
+- [Compare monitored-line decisions across revisions](steady_line_comparison/README.md) runs two PowerMCP pandapower revisions on one source network and checks a post-outage line verdict against both terminal powers.
+
 ### Cross-Engine Transient Simulation
 
 - **[Cross-Engine Transient Simulation Workflow](cross_engine_validation/README.md)**: An agent-facing PowerWF workflow for executing one canonical transient-stability study through two independent simulation MCPs, preserving both outcomes, and delegating deterministic trajectory comparison to PowerMCP. The workflow is engine-agnostic and reports engine/comparator failures explicitly.
