@@ -14,7 +14,9 @@ from .workflow import Revision, compare_revisions
 
 def unpack(call):
     if call.is_error:
-        raise ValueError("MCP tool reported an error")
+        details = [item.text for item in call.content if getattr(item, "type", None) == "text"]
+        return {"status": "unavailable", "overload": None,
+                "message": "\n".join(details) if details else "MCP tool reported an error"}
     payload = call.structured_content
     if payload is None:
         if len(call.content) != 1 or getattr(call.content[0], "type", None) != "text":

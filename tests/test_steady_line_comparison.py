@@ -40,6 +40,13 @@ def run(before, after, rating=9, tol=1e-5):
 
 
 class LineComparison(unittest.TestCase):
+    def test_mcp_missing_tool_reason_is_preserved(self):
+        from types import SimpleNamespace
+
+        from steady_line_comparison.__main__ import unpack
+        error = SimpleNamespace(is_error=True, content=[SimpleNamespace(type="text", text="Unknown tool: assess")])
+        self.assertEqual(unpack(error), {"status": "unavailable", "overload": None, "message": "Unknown tool: assess"})
+
     def test_identical_revisions_snapshot_both_outcomes(self):
         records = []
         def retained(blob, args):
