@@ -44,7 +44,9 @@ def stdio_revision(label, python, server, timeout):
             sha = hashlib.sha256(snapshot.read_bytes()).hexdigest()
             params = StdioServerParameters(command=str(python), args=[str(script)], cwd=folder,
                                            env={"POWERIO_MCP_ALLOWED_ROOTS": folder})
+            phase = "starting server"
             async def exchange():
+                nonlocal phase
                 if not script.is_file():
                     raise FileNotFoundError("Missing server script")
                 version_probe = ("import json,importlib.metadata as m; print(json.dumps("
@@ -58,9 +60,11 @@ def stdio_revision(label, python, server, timeout):
                     provenance.update({"mcp_server_name": init.server_info.name,
                                        "mcp_server_version": init.server_info.version,
                                        "mcp_protocol": init.protocol_version})
+                    phase = "loading source"
                     loaded = unpack(await session.call_tool("load_network", {"file_path": str(snapshot)}))
                     if loaded.get("status") != "success":
                         return {"status": "unavailable", "overload": None, "message": loaded.get("message", "Load failed")}
+                    phase = "running line assessment"
                     result = unpack(await session.call_tool("assess_line_mva_after_outages", args))
                     if hashlib.sha256(snapshot.read_bytes()).hexdigest() != sha:
                         raise ValueError("Source snapshot changed during the run")
@@ -68,7 +72,8 @@ def stdio_revision(label, python, server, timeout):
             try:
                 raw = await asyncio.wait_for(exchange(), timeout=timeout)
             except Exception as exc:  # noqa: BLE001 -- preserve the other revision's independent result
-                raw = {"status": "unavailable", "overload": None, "message": f"MCP session failed: {type(exc).__name__}"}
+                raw = {"status": "unavailable", "overload": None,
+                       "message": f"MCP session failed while {phase} ({type(exc).__name__})"}
             return {"source_sha256": sha, "provenance": provenance, "result": raw}
     return Revision(label, assess)
 
