@@ -92,6 +92,19 @@ class LineComparison(unittest.TestCase):
                 self.assertEqual(report["after"]["measurement"]["status"], "error")
                 self.assertTrue(report["before"]["measurement"]["overload"])
 
+    def test_rejects_numerically_equal_wrong_receipt_types(self):
+        from steady_line_comparison.workflow import verify
+
+        args = {"outage_line_ids": [1, 2], "monitor_line_id": 0, "limit_mva": 1.0}
+        line = {"from_bus": 4, "to_bus": 9}
+        valid = observation(b"source", args)["result"]
+        self.assertEqual(verify(valid, args, line)["status"], "assessed")
+        for name, value in (("outage_line_ids", [True, 2]), ("outage_line_ids", [1.0, 2]),
+                            ("monitor_line_id", False), ("monitor_line_id", 0.0),
+                            ("limit_mva", True)):
+            with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+                verify({**valid, name: value}, args, line)
+
     def test_unavailable_and_changed_source(self):
         def unavailable(blob, args):
             out = observation(blob, args)

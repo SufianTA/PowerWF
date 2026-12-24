@@ -57,6 +57,11 @@ def verify(raw, args, line):
         raise ValueError("Expected a successful or explicitly unavailable measurement")
     if raw.get("profile") != "basic-ac-flat-nr":
         raise ValueError("Unexpected or missing AC profile")
+    outages = raw.get("outage_line_ids")
+    if (not isinstance(outages, list) or any(type(i) is not int for i in outages)
+            or type(raw.get("monitor_line_id")) is not int):
+        raise ValueError("Returned line IDs must be native integer labels")
+    finite(raw.get("limit_mva"), "limit_mva")
     if any(raw.get(k) != v for k, v in args.items()):
         raise ValueError("Returned outage, monitor or rating differs from request")
     if any(type(raw.get(k)) is not int or raw[k] != line[k] for k in ("from_bus", "to_bus")):
